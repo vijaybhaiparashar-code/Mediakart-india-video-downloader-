@@ -1,4 +1,4 @@
-name: Mediakart APK Build
+name: Mediakart India APK Build
 
 on:
   workflow_dispatch:
