@@ -1,4 +1,4 @@
-name: Mediakart India APK Build
+name: Mediakart Final APK Build
 
 on:
   workflow_dispatch:
@@ -21,29 +21,30 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - uses: android-actions/setup-android@v3
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
-      - name: Install Android SDK 36
-                run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36"
+      - name: Install Android SDK
+        run: |
+          sdkmanager "platforms;android-36"
 
       - name: Extract Project
         run: |
-          mkdir app
+          mkdir -p app
           unzip Mediakart_India_Video_Studio_Starter*.zip -d app
 
-      - name: Create Android Project
+      - name: Prepare Flutter
         working-directory: app
         run: |
           flutter create --platforms=android --org com.mediakart .
           flutter pub get
 
-      - name: Fix File Picker SDK
+      - name: Fix SDK
         run: |
-          find "$HOME/.pub-cache/hosted" \
-            -path "*/file_picker-*/android/build.gradle" \
-            -exec sed -i -E 's/compileSdk(Version)?[[:space:]]*=?[[:space:]]*34/compileSdkVersion 36/g' {} +
+          find "$HOME/.pub-cache/hosted" -path "*/file_picker-*/android/build.gradle" -exec sed -i -E 's/compileSdk(Version)?[[:space:]]*=?[[:space:]]*34/compileSdkVersion 36/g' {} +
 
       - name: Build APK
         working-directory: app
