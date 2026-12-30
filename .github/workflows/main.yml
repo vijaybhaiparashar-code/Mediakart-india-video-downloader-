@@ -1,4 +1,4 @@
-name: Mediakart Final APK Build
+name: Mediakart India APK Build
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - uses: actions/checkout@v4
@@ -21,22 +21,18 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-@v3
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36'
 
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
 
-      - name: Install Android SDK
-              - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-36'
-          sdkmanager "platforms;android-36"
-
       - name: Extract Project
         run: |
           mkdir -p app
-          unzip Mediakart_India_Video_Studio_Starter*.zip -d app
+          unzip -o Mediakart*.zip -d app
 
       - name: Prepare Flutter
         working-directory: app
@@ -57,3 +53,4 @@ jobs:
         with:
           name: Mediakart-India-APK
           path: app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
